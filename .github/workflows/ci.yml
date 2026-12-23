@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  linux-test:
+    name: Linux C++20 Zero-Dep Build & 8-Mutant ASan+UBSan Oracle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Lint & build zero-dependency binary
+        run: |
+          make lint
+          make build
+          ./bin/aegis-sca --version
+          ldd ./bin/aegis-sca || true
+
+      - name: Run 8-mutant ASan+UBSan oracle (M-SCA-1..8)
+        run: make test
+
+  macos-test:
+    name: macOS arm64 Zero-Dep Build & Oracle
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build & test on Apple Silicon (zero external deps)
+        run: |
+          make lint CXX=clang++
+          make build CXX=clang++
+          make test CXX=clang++

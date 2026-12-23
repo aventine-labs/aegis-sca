@@ -1,0 +1,72 @@
+name: 'aegis-sca'
+description: 'Zero-dependency, zero-telemetry, sub-100us local-first OSV + OpenSSF MAL-* + CISA KEV + FIRST EPSS SCA scanner'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  index:
+    description: 'Path to compiled SHA-256 verified .asdb index'
+    required: true
+  workspace:
+    description: 'Workspace directory containing lockfiles/manifests to scan'
+    required: false
+    default: '.'
+  file:
+    description: 'Optional relative source file for 3-state reachability analysis'
+    required: false
+    default: ''
+  format:
+    description: 'Output format: text | json | sarif'
+    required: false
+    default: 'sarif'
+  output-file:
+    description: 'Optional output file path (e.g. aegis-sca.sarif)'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Fail threshold: none | malware | kev | high | any'
+    required: false
+    default: 'kev'
+
+outputs:
+  output-file:
+    description: 'Path written when output-file input is set'
+    value: ${{ steps.scan.outputs.output-file }}
+  exit-code:
+    description: 'Exit code returned by aegis-sca (0=clean, 2=policy violation)'
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Build aegis-sca (zero external dependencies)
+      shell: bash
+      run: |
+        make -C "${GITHUB_ACTION_PATH}" build
+
+    - name: Execute aegis-sca scan
+      id: scan
+      shell: bash
+      env:
+        SCA_INDEX: ${{ inputs.index }}
+        SCA_WORKSPACE: ${{ inputs.workspace }}
+        SCA_FILE: ${{ inputs.file }}
+        SCA_FORMAT: ${{ inputs.format }}
+        SCA_OUT: ${{ inputs.output-file }}
+        SCA_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        ARGS=(scan --index "${SCA_INDEX}" --workspace "${SCA_WORKSPACE}" --format "${SCA_FORMAT}" --fail-on "${SCA_FAIL_ON}")
+        if [ -n "${SCA_FILE}" ]; then
+          ARGS+=(--file "${SCA_FILE}")
+        fi
+        if [ -n "${SCA_OUT}" ]; then
+          ARGS+=(--out "${SCA_OUT}")
+          echo "output-file=${SCA_OUT}" >> "${GITHUB_OUTPUT}"
+        fi
+        set +e
+        "${GITHUB_ACTION_PATH}/bin/aegis-sca" "${ARGS[@]}"
+        RC=$?
+        set -e
+        echo "exit-code=${RC}" >> "${GITHUB_OUTPUT}"
+        exit "${RC}"
