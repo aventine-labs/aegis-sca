@@ -24,6 +24,9 @@ make build
 
 # 3. Sub-100us pre-install / AI-agent package gate (exits 2 on OpenSSF MAL-* or CISA KEV)
 ./bin/aegis-sca gate --index osv_live.asdb --ecosystem PyPI --package num2words --version 0.5.15 --json
+
+# 4. Inspect compiled .asdb header metadata, record counts, and SHA-256 integrity
+./bin/aegis-sca info --index osv_live.asdb --json
 ```
 
 ---

@@ -26,7 +26,7 @@ else
 endif
 
 BINARY := bin/aegis-sca
-ORACLE := bin/aegis-sca-arch30-oracle
+ORACLE := build/aegis-sca-arch30-oracle
 OBJDIR := obj
 REL_CXXFLAGS := -O3 -ffunction-sections -fdata-sections -std=c++20 -Wall -Wextra -Werror $(PORTABLE_REL_CFLAGS)
 ASAN_CXXFLAGS := -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++20 -Wall -Wextra -Werror
@@ -53,7 +53,7 @@ lint:
 	$(CXX) -fsyntax-only -std=c++20 -Wall -Wextra -Werror test/aegis_sca_arch30_oracle.cpp
 
 $(ORACLE): test/aegis_sca_arch30_oracle.cpp include/aegis_sca_engine.hpp include/aegis_sca_policy_kernel.hpp include/aegis_sca_sha256.hpp | $(BINARY)
-	@mkdir -p bin
+	@mkdir -p build
 	$(CXX) $(ASAN_CXXFLAGS) $< -o $@
 
 test: $(BINARY) $(ORACLE)
@@ -63,4 +63,4 @@ prove:
 	../aegis-core/bin/aegisc prove src/aegis/aegis_sca_policy_kernel.aeg --no-cache
 
 clean:
-	rm -rf $(OBJDIR) bin/
+	rm -rf $(OBJDIR) build/ bin/
