@@ -23,7 +23,7 @@ jobs:
           - os: ubuntu-22.04-arm
             artifact: aegis-sca-linux-aarch64
             cxx: g++
-          - os: macos-15
+          - os: macos-26
             artifact: aegis-sca-darwin-arm64
             cxx: clang++
     steps:
